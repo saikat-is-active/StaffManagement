@@ -55,6 +55,12 @@ public class AuthServiceImpl implements AuthService {
         return AuthMapper.toDto(authRepo.save(auth));
     }
 
+    @Override
+    public AuthResponseDto updateStatusByAdmin(Long userId,Long adminId){
+
+        return null;
+    }
+
     private boolean checkAccountExists(String email) {
         return authRepo.existsByEmail(email);
     }
