@@ -1,3 +1,24 @@
 spring:
   application:
     name: AuthService
+
+  datasource:
+    url: jdbc:h2:mem:authdb
+    username: auth
+    password: "auth"
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080

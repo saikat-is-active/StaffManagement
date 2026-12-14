@@ -1,0 +1,48 @@
+
+package com.staff.AuthService.controller;
+
+import com.staff.AuthService.dto.AuthResponseDto;
+import com.staff.AuthService.service.AuthService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/setup-password")
+    public ResponseEntity<AuthResponseDto> updatePassword(
+            @RequestParam String email,
+            @RequestParam String password) {
+
+        AuthResponseDto response = authService.updatePassword(email, password);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponseDto> login(
+            @RequestParam String email,
+            @RequestParam String password) {
+
+        AuthResponseDto response = authService.Login(email, password);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/disable/{email}")
+    public ResponseEntity<AuthResponseDto> disableAccount(
+            @PathVariable String email) {
+
+        AuthResponseDto response = authService.diableAccount(email);
+
+        return ResponseEntity.ok(response);
+    }
+}
