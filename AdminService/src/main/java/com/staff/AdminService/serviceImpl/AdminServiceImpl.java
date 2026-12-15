@@ -2,6 +2,7 @@ package com.staff.AdminService.serviceImpl;
 
 import com.staff.AdminService.client.AuthClient;
 import com.staff.AdminService.client.UserClient;
+import com.staff.AdminService.dto.AuthResponseDto;
 import com.staff.AdminService.dto.RequestResponseDto;
 import com.staff.AdminService.dto.UserResponseDto;
 import com.staff.AdminService.dto.UserUpdateRequestDto;
@@ -10,6 +11,7 @@ import com.staff.AdminService.enums.Status;
 import com.staff.AdminService.model.RequestEntries;
 import com.staff.AdminService.repo.RequestEntryRepo;
 import com.staff.AdminService.service.AdminService;
+import com.staff.AdminService.utils.KeyCloakUtil;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -44,8 +46,40 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public RequestResponseDto approveRequest(Long userId, Long adminId) {
-        return null;
+    public RequestResponseDto approveRequest(Long adminId, UserUpdateRequestDto dto) {
+        UserResponseDto admin = userClient.getUserById(adminId);
+        if(!admin.getRole().equals(Role.ADMIN)){
+            throw new RuntimeException("User is not permitted for this action");
+        }
+
+        UserResponseDto user = userClient.getUserById(dto.getUserId());
+        if(!user.getRole().equals(Role.USER)){
+            throw new RuntimeException("User is not valid");
+        }
+
+
+        KeyCloakUtil.registerWithKeyCloak();
+
+
+        RequestEntries re = requestEntryRepo.findByUserId(dto.getUserId());
+        re.setStatus(Status.APPROVED);
+        requestEntryRepo.save(re);
+
+        AuthResponseDto authResponseDto = authClient.createAuthAccount(dto.getUserId(),adminId);
+        if(authResponseDto == null){
+            throw new RuntimeException("Error occur in auth client");
+        }
+
+        UserUpdateRequestDto updateRequestDto = new UserUpdateRequestDto();
+        updateRequestDto.setUserId(dto.getUserId());
+        updateRequestDto.setDepartment(dto.getDepartment());
+        updateRequestDto.setDesignation(dto.getDesignation());
+        updateRequestDto.setStatus("PASSWORD_SET_UP_PENDING");
+
+
+        UserResponseDto checkUser = userClient.updateUserByAdmin(adminId,dto);
+
+        return toRequestResponseDto(checkUser,re);
     }
 
     @Override

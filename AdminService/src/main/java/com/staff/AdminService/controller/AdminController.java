@@ -2,6 +2,7 @@
 package com.staff.AdminService.controller;
 
 import com.staff.AdminService.dto.RequestResponseDto;
+import com.staff.AdminService.dto.UserUpdateRequestDto;
 import com.staff.AdminService.service.AdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,13 +33,13 @@ public class AdminController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/approve/{userId}/{adminId}")
+    @PutMapping("/approve/{adminId}")
     public ResponseEntity<RequestResponseDto> approveRequest(
-            @PathVariable Long userId,
-            @PathVariable Long adminId) {
+            @PathVariable Long adminId,
+            @RequestBody UserUpdateRequestDto dto) {
 
         RequestResponseDto response =
-                adminService.approveRequest(userId, adminId);
+                adminService.approveRequest(adminId,dto);
 
         return ResponseEntity.ok(response);
     }
