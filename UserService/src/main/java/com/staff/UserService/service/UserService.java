@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public interface UserService {
-    User getUserById(long id);
+    User getUserById(Long id);
     boolean createNewUser(NewUserDTO newUserDTO);
     boolean updateByAdmin(long adminId, UserUpdateRequestDto updateRequestDto);
     boolean updateByUser(long userId, UpdateUserDTO updateUserDTO);

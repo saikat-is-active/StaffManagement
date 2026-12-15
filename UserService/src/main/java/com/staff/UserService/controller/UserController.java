@@ -29,10 +29,10 @@ public class UserController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<Map<String, User>> getUSerByID(@PathVariable long id)
+    public ResponseEntity<User> getUSerByID(@PathVariable Long id)
     {
         User user = userService.getUserById(id);
-        return new ResponseEntity<>(Map.of("user",user), HttpStatus.OK);
+        return ResponseEntity.ok().body(user);
     }
 
     @PutMapping("/update/by/admin/{adminId}")
@@ -45,7 +45,7 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @PutMapping("/update/user/{userId}")
+    @PutMapping("/update/{userId}")
     public ResponseEntity<?> updateDetails(@PathVariable long userId, @RequestBody UpdateUserDTO updateUserDTO)
     {
         if (userService.updateByUser(userId, updateUserDTO))

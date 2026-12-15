@@ -21,11 +21,14 @@ import java.time.LocalDate;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final AdminClient adminClient;
-    private final UserService userService;
 
-    public User getUserById(long id)
+    public User getUserById(Long id)
     {
-        return userRepository.findById(id).orElseThrow(()-> new UserNotFoundException("User Not Found!"));
+        User user = userRepository.findById(id)
+                .orElseThrow(()-> new UserNotFoundException("User Not Found!"));
+
+        System.out.println(user);
+        return user;
     }
 
     public boolean createNewUser(NewUserDTO newUserDTO)
@@ -36,16 +39,18 @@ public class UserServiceImpl implements UserService {
         }
         User user = new User();
         user.setFirstName(newUserDTO.getFirstName());
-        user.setLastName(user.getLastName());
+        user.setLastName(newUserDTO.getLastName());
         user.setRole(UserRole.USER);
         user.setEmail(newUserDTO.getEmail());
         user.setCreatedAt(LocalDate.now());
         user.setAddress(newUserDTO.getAddress());
         user.setDob(newUserDTO.getDob());
         user.setPhone(newUserDTO.getPhoneNo());
-        user.setStatus(AccountStatus.PASSWORD_SET_UP_PENDING);
+        user.setStatus(AccountStatus.UNDER_REVIEW);
+
         User response = userRepository.save(user);
-        if(response!=null)
+
+        if(response != null)
         {
             adminClient.createRequest(response.getId());
             return true;
@@ -64,7 +69,7 @@ public class UserServiceImpl implements UserService {
         user.setUsername(userName);
         user.setEmployeeId(String.valueOf(employeeNo));
         User response = userRepository.save(user);
-        if(response!=null)
+        if(response != null)
         {
             return true;
         }
@@ -73,11 +78,25 @@ public class UserServiceImpl implements UserService {
     public boolean updateByUser(long userId, UpdateUserDTO updateUserDTO)
     {
         User user = userRepository.findById(userId).orElseThrow(()->new UserNotFoundException("User Not Found!"));
-        user.setPhone(updateUserDTO.getPhoneNo());
-        user.setAddress(updateUserDTO.getAddress());
-        user.setFirstName(updateUserDTO.getFirstName());
-        user.setLastName(updateUserDTO.getLastName());
-        user.setDob(updateUserDTO.getDob());
+        if (updateUserDTO.getPhoneNo() != null) {
+            user.setPhone(updateUserDTO.getPhoneNo());
+        }
+
+        if (updateUserDTO.getAddress() != null) {
+            user.setAddress(updateUserDTO.getAddress());
+        }
+
+        if (updateUserDTO.getFirstName() != null) {
+            user.setFirstName(updateUserDTO.getFirstName());
+        }
+
+        if (updateUserDTO.getLastName() != null) {
+            user.setLastName(updateUserDTO.getLastName());
+        }
+
+        if (updateUserDTO.getDob() != null) {
+            user.setDob(updateUserDTO.getDob());
+        }
         User response = userRepository.save(user);
         if(response!=null)
         {

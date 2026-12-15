@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @FeignClient(
         name = "UserService",
-        url = "http://localhost:8081/api/v1"
+        url = "http://localhost:8082/api/v1"
 )
 public interface UserClient {
     @GetMapping("/user/get/{userId}")

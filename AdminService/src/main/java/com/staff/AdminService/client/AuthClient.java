@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 @FeignClient(
         name = "AuthService",
-        url = "http://localhost:8080/api/v1"
+        url = "http://localhost:8083/api/v1"
 )
 public interface AuthClient {
     @PutMapping("/auth/disable/by/admin/{userId}/{adminId}")

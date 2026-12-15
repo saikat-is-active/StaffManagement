@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class AdminServiceImpl implements AdminService {
@@ -110,8 +111,9 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public RequestResponseDto createEntry(Long userId) {
         UserResponseDto user = userClient.getUserById(userId);
-        if(!user.getRole().equals(Role.USER)){
-            throw new RuntimeException("Id not belong to a user");
+
+        if (user.getRole() != null && !"USER".equals(user.getRole().name())) {
+            throw new RuntimeException("Id does not belong to a user");
         }
 
         RequestEntries re = new RequestEntries();
