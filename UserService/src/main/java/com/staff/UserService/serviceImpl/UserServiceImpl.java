@@ -1,9 +1,9 @@
 package com.staff.UserService.serviceImpl;
 
-import com.staff.UserService.client.UserServiceClient;
+import com.staff.UserService.client.AdminClient;
+import com.staff.UserService.dtos.UpdateUserDTO;
 import com.staff.UserService.dtos.UserUpdateRequestDto;
 import com.staff.UserService.dtos.NewUserDTO;
-import com.staff.UserService.dtos.UserUpdateRequestDto;
 import com.staff.UserService.enums.AccountStatus;
 import com.staff.UserService.enums.UserRole;
 import com.staff.UserService.errorHandler.UserAlreadyExistException;
@@ -20,7 +20,8 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
-    private final UserServiceClient client;
+    private final AdminClient adminClient;
+    private final UserService userService;
 
     public User getUserById(long id)
     {
@@ -46,17 +47,22 @@ public class UserServiceImpl implements UserService {
         User response = userRepository.save(user);
         if(response!=null)
         {
-            client.createRequest(response.getId());
+            adminClient.createRequest(response.getId());
             return true;
         }
         return false;
     }
-    public boolean updateByAdmin(UserUpdateRequestDto updateRequestDto)
+    public boolean updateByAdmin(long adminId, UserUpdateRequestDto updateRequestDto)
     {
         User user = userRepository.findById(updateRequestDto.getUserId()).orElseThrow(() -> new UserNotFoundException("User Not Found!"));
+        int day = user.getDob().getDayOfMonth();
+        String userName = user.getFirstName()+user.getId()+day;
+        long employeeNo = 2000000+user.getId();
         user.setStatus(AccountStatus.valueOf(updateRequestDto.getStatus()));
         user.setDepartment(updateRequestDto.getDepartment());
         user.setDesignation(updateRequestDto.getDesignation());
+        user.setUsername(userName);
+        user.setEmployeeId(String.valueOf(employeeNo));
         User response = userRepository.save(user);
         if(response!=null)
         {
@@ -64,5 +70,19 @@ public class UserServiceImpl implements UserService {
         }
         return false;
     }
-    public boolean updateByUser(){return true;}
+    public boolean updateByUser(long userId, UpdateUserDTO updateUserDTO)
+    {
+        User user = userRepository.findById(userId).orElseThrow(()->new UserNotFoundException("User Not Found!"));
+        user.setPhone(updateUserDTO.getPhoneNo());
+        user.setAddress(updateUserDTO.getAddress());
+        user.setFirstName(updateUserDTO.getFirstName());
+        user.setLastName(updateUserDTO.getLastName());
+        user.setDob(updateUserDTO.getDob());
+        User response = userRepository.save(user);
+        if(response!=null)
+        {
+            return true;
+        }
+        return false;
+    }
 }

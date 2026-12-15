@@ -1,6 +1,7 @@
 package com.staff.UserService.controller;
 
 import com.staff.UserService.dtos.NewUserDTO;
+import com.staff.UserService.dtos.UpdateUserDTO;
 import com.staff.UserService.dtos.UserUpdateRequestDto;
 import com.staff.UserService.model.User;
 import com.staff.UserService.service.UserService;
@@ -35,9 +36,19 @@ public class UserController {
     }
 
     @PutMapping("/update/by/admin/{adminId}")
-    public ResponseEntity<?> updateUser(@PathVariable long adminId, @RequestBody UserUpdateRequestDto updateRequestDto)
+    public ResponseEntity<?> updateUserByAdmin(@PathVariable long adminId, @RequestBody UserUpdateRequestDto updateRequestDto)
     {
-        if(userService.updateByAdmin(updateRequestDto))
+        if(userService.updateByAdmin(adminId, updateRequestDto))
+        {
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @PutMapping("/update/user/{userId}")
+    public ResponseEntity<?> updateDetails(@PathVariable long id, @RequestBody UpdateUserDTO updateUserDTO)
+    {
+        if (userService.updateByUser(id, updateUserDTO))
         {
             return new ResponseEntity<>(HttpStatus.OK);
         }

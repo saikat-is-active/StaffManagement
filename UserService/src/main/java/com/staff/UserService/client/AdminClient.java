@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 @FeignClient(name = "AdminService",
 url = "http://localhost:8081")
-public interface UserServiceClient {
+public interface AdminClient {
     @PostMapping("/request/{userId}")
     public ResponseEntity<RequestResponseDto> createRequest(
             @PathVariable Long userId);
