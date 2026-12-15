@@ -69,7 +69,7 @@ public class AdminServiceImpl implements AdminService {
         if(authResponseDto == null){
             throw new RuntimeException("Error occur in auth client");
         }
-        
+
         UserUpdateRequestDto updateRequestDto = new UserUpdateRequestDto();
         updateRequestDto.setUserId(dto.getUserId());
         updateRequestDto.setDepartment(dto.getDepartment());
