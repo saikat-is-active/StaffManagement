@@ -3,6 +3,7 @@ package com.staff.AuthService.controller;
 
 import com.staff.AuthService.dto.AuthResponseDto;
 import com.staff.AuthService.service.AuthService;
+import jakarta.ws.rs.Path;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,5 +45,14 @@ public class AuthController {
         AuthResponseDto response = authService.diableAccount(email);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/create/by/admin/{userId}/{adminId}")
+    public ResponseEntity<AuthResponseDto> createAuthAccount(
+            @PathVariable Long userId,
+            @PathVariable Long adminId
+    ){
+        AuthResponseDto dto = authService.createUserByAdmin(userId,adminId);
+        return ResponseEntity.ok().body(dto);
     }
 }

@@ -1,7 +1,10 @@
 package com.staff.AuthService.serviceImpl;
 
+import com.staff.AuthService.client.UserClient;
 import com.staff.AuthService.dto.AuthResponseDto;
+import com.staff.AuthService.dto.UserResponseDto;
 import com.staff.AuthService.enums.AccountStatus;
+import com.staff.AuthService.enums.Role;
 import com.staff.AuthService.mapper.AuthMapper;
 import com.staff.AuthService.model.Auth;
 import com.staff.AuthService.repo.AuthRepo;
@@ -11,8 +14,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthServiceImpl implements AuthService {
     private final AuthRepo authRepo;
-    public AuthServiceImpl(AuthRepo authRepo) {
+    private final UserClient userClient;
+    public AuthServiceImpl(AuthRepo authRepo, UserClient userClient) {
         this.authRepo = authRepo;
+        this.userClient = userClient;
     }
 
     @Override
@@ -37,7 +42,9 @@ public class AuthServiceImpl implements AuthService {
         }
 
         Auth auth = authRepo.findByEmail(email);
-
+        if(auth.getAccountStatus().equals(AccountStatus.INACTIVE)){
+            throw new RuntimeException("Account is no longer active");
+        }
         if(!auth.getPassword().equals(password)){
             throw new RuntimeException("Password does not match with this email : "+email);
         }
@@ -56,9 +63,23 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public AuthResponseDto updateStatusByAdmin(Long userId,Long adminId){
+    public AuthResponseDto createUserByAdmin(Long userId, Long adminId) {
+        UserResponseDto response = userClient.getUserById(adminId);
+        if(!response.getRole().equalsIgnoreCase("ADMIN")){
+            throw new RuntimeException("User is not permitted to do the changes");
+        }
+        UserResponseDto userDto = userClient.getUserById(userId);
+        if(userDto == null || !userDto.getRole().equalsIgnoreCase("USER")){
+            throw new RuntimeException("User id is not valid");
+        }
 
-        return null;
+        Auth auth = new Auth();
+        auth.setUserId(userId);
+        auth.setEmail(userDto.getEmail());
+        auth.setRole(Role.USER);
+        auth.setAccountStatus(AccountStatus.PASSWORD_SET_UP_REQUIRED);
+
+        return AuthMapper.toDto(authRepo.save(auth));
     }
 
     private boolean checkAccountExists(String email) {
