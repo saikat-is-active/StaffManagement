@@ -64,7 +64,11 @@ public class AdminServiceImpl implements AdminService {
         re.setStatus(Status.REJECTED);
 
         requestEntryRepo.save(re);
-        UserResponseDto checkUser = userClient.getUserById(userId);
+
+        UserUpdateRequestDto dto = new UserUpdateRequestDto();
+        dto.setUserId(userId);
+        dto.setStatus("REJECTED");
+        UserResponseDto checkUser = userClient.updateUserByAdmin(adminId,dto);
 
         return toRequestResponseDto(checkUser,re);
     }
