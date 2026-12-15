@@ -52,12 +52,19 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public AuthResponseDto diableAccount(String email) {
-        if(!checkAccountExists(email)){
-            throw new RuntimeException("Account does not exist with this email : "+email);
+    public AuthResponseDto diableAccount(Long userId, Long adminId) {
+
+        UserResponseDto admin = userClient.getUserById(adminId);
+        if(!admin.getRole().equals(Role.ADMIN)){
+            throw new RuntimeException("User is not permitted to do the changes");
         }
 
-        Auth auth = authRepo.findByEmail(email);
+        UserResponseDto user = userClient.getUserById(userId);
+        if(!user.getRole().equals(Role.USER)){
+            throw new RuntimeException("User is not valid");
+        }
+
+        Auth auth = authRepo.findByUserId(userId);
         auth.setAccountStatus(AccountStatus.INACTIVE);
         return AuthMapper.toDto(authRepo.save(auth));
     }
@@ -65,11 +72,11 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponseDto createUserByAdmin(Long userId, Long adminId) {
         UserResponseDto response = userClient.getUserById(adminId);
-        if(!response.getRole().equalsIgnoreCase("ADMIN")){
+        if(!response.getRole().equals(Role.ADMIN)){
             throw new RuntimeException("User is not permitted to do the changes");
         }
         UserResponseDto userDto = userClient.getUserById(userId);
-        if(userDto == null || !userDto.getRole().equalsIgnoreCase("USER")){
+        if(userDto == null || !userDto.getRole().equals(Role.USER)){
             throw new RuntimeException("User id is not valid");
         }
 

@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final AuthService authService;
@@ -38,11 +38,13 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/disable/{email}")
+    @PutMapping("/disable/by/admin/{userId}/{adminId}")
     public ResponseEntity<AuthResponseDto> disableAccount(
-            @PathVariable String email) {
+            @PathVariable Long userId,
+            @PathVariable Long adminId
+    ) {
 
-        AuthResponseDto response = authService.diableAccount(email);
+        AuthResponseDto response = authService.diableAccount(userId,adminId);
 
         return ResponseEntity.ok(response);
     }
