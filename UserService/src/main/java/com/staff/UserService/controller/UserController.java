@@ -1,6 +1,7 @@
 package com.staff.UserService.controller;
 
 import com.staff.UserService.dtos.NewUserDTO;
+import com.staff.UserService.dtos.UserUpdateRequestDto;
 import com.staff.UserService.model.User;
 import com.staff.UserService.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -31,5 +32,15 @@ public class UserController {
     {
         User user = userService.getUserById(id);
         return new ResponseEntity<>(Map.of("user",user), HttpStatus.OK);
+    }
+
+    @PutMapping("/update/by/admin/{adminId}")
+    public ResponseEntity<?> updateUser(@PathVariable long adminId, @RequestBody UserUpdateRequestDto updateRequestDto)
+    {
+        if(userService.updateByAdmin(updateRequestDto))
+        {
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

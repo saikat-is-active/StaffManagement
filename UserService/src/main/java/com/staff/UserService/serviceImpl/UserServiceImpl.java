@@ -1,5 +1,6 @@
 package com.staff.UserService.serviceImpl;
 
+import com.staff.UserService.client.UserServiceClient;
 import com.staff.UserService.dtos.UserUpdateRequestDto;
 import com.staff.UserService.dtos.NewUserDTO;
 import com.staff.UserService.dtos.UserUpdateRequestDto;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final UserServiceClient client;
 
     public User getUserById(long id)
     {
@@ -44,6 +46,7 @@ public class UserServiceImpl implements UserService {
         User response = userRepository.save(user);
         if(response!=null)
         {
+            client.createRequest(response.getId());
             return true;
         }
         return false;
