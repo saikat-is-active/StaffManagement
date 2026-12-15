@@ -38,11 +38,13 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/disable/{email}")
+    @PutMapping("/disable/{email}/{adminId}")
     public ResponseEntity<AuthResponseDto> disableAccount(
-            @PathVariable String email) {
+            @PathVariable String email,
+            @PathVariable Long adminId
+    ) {
 
-        AuthResponseDto response = authService.diableAccount(email);
+        AuthResponseDto response = authService.diableAccount(email,adminId);
 
         return ResponseEntity.ok(response);
     }

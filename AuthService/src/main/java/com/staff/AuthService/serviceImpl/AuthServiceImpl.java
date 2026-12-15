@@ -52,9 +52,13 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public AuthResponseDto diableAccount(String email) {
+    public AuthResponseDto diableAccount(String email, Long adminId) {
         if(!checkAccountExists(email)){
             throw new RuntimeException("Account does not exist with this email : "+email);
+        }
+        UserResponseDto response = userClient.getUserById(adminId);
+        if(!response.getRole().equalsIgnoreCase("ADMIN")){
+            throw new RuntimeException("User is not permitted to do the changes");
         }
 
         Auth auth = authRepo.findByEmail(email);
