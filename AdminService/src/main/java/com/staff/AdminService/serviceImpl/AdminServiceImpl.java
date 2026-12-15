@@ -1,8 +1,10 @@
 package com.staff.AdminService.serviceImpl;
 
+import com.staff.AdminService.client.AuthClient;
 import com.staff.AdminService.client.UserClient;
 import com.staff.AdminService.dto.RequestResponseDto;
 import com.staff.AdminService.dto.UserResponseDto;
+import com.staff.AdminService.dto.UserUpdateRequestDto;
 import com.staff.AdminService.enums.Role;
 import com.staff.AdminService.enums.Status;
 import com.staff.AdminService.model.RequestEntries;
@@ -18,9 +20,11 @@ import java.util.List;
 public class AdminServiceImpl implements AdminService {
     private final RequestEntryRepo requestEntryRepo;
     private final UserClient userClient;
-    public AdminServiceImpl(RequestEntryRepo requestEntryRepo,UserClient userClient){
+    private final AuthClient authClient;
+    public AdminServiceImpl(RequestEntryRepo requestEntryRepo,UserClient userClient,AuthClient authClient){
         this.requestEntryRepo = requestEntryRepo;
         this.userClient = userClient;
+        this.authClient = authClient;
     }
 
 
@@ -79,6 +83,30 @@ public class AdminServiceImpl implements AdminService {
         RequestEntries newRe = requestEntryRepo.save(re);
 
         return toRequestResponseDto(user, newRe);
+    }
+
+    @Override
+    public String DisableUserAccount(Long userId, Long adminId) {
+        UserResponseDto admin = userClient.getUserById(adminId);
+        if(!admin.getRole().equals(Role.ADMIN)){
+            throw new RuntimeException("User is not permitted for this action");
+        }
+
+        UserResponseDto user = userClient.getUserById(userId);
+        if(!user.getRole().equals(Role.USER)){
+            throw new RuntimeException("User not found");
+        }
+
+        UserUpdateRequestDto request = new UserUpdateRequestDto();
+        request.setDepartment(user.getDepartment());
+        request.setDesignation(user.getDesignation());
+        request.setStatus("INACTIVE");
+
+        UserResponseDto inactiveUser = userClient.updateUserByAdmin(adminId,request);
+        authClient.updateUserByAdmin(adminId,userId);
+
+        if(inactiveUser == null) throw new RuntimeException("Error occur updating the user in user service");
+        return "User with email : "+user.getEmail()+" account inactivate successfully";
     }
 
     private RequestResponseDto toRequestResponseDto(UserResponseDto user, RequestEntries newRe) {

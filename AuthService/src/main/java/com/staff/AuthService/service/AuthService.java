@@ -6,6 +6,6 @@ public interface AuthService {
     AuthResponseDto updatePassword(String email, String password);
     AuthResponseDto Login(String email, String password);
 
-    AuthResponseDto diableAccount(String email,Long adminId);
+    AuthResponseDto diableAccount(Long userId,Long adminId);
     AuthResponseDto createUserByAdmin(Long userId,Long adminId);
 }

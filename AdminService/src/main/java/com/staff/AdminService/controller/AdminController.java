@@ -21,10 +21,10 @@ public class AdminController {
 
 
 
-    @GetMapping("/requests/{status}")
+    @GetMapping("/requests/{status}/{adminId}")
     public ResponseEntity<List<RequestResponseDto>> getAllRequests(
             @PathVariable String status,
-            @RequestParam Long adminId) {
+            @PathVariable Long adminId) {
 
         List<RequestResponseDto> response =
                 adminService.getAllRequestWithStatus(status, adminId);
@@ -32,10 +32,10 @@ public class AdminController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/approve/{userId}")
+    @PutMapping("/approve/{userId}/{adminId}")
     public ResponseEntity<RequestResponseDto> approveRequest(
             @PathVariable Long userId,
-            @RequestParam Long adminId) {
+            @PathVariable Long adminId) {
 
         RequestResponseDto response =
                 adminService.approveRequest(userId, adminId);
@@ -43,14 +43,24 @@ public class AdminController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/reject/{userId}")
+    @PutMapping("/reject/{userId}/{adminId}")
     public ResponseEntity<RequestResponseDto> rejectRequest(
             @PathVariable Long userId,
-            @RequestParam Long adminId) {
+            @PathVariable Long adminId) {
 
         RequestResponseDto response =
                 adminService.rejectRequest(userId, adminId);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/disable/user/{userId}/{adminId}")
+    public ResponseEntity<String> disableUsersAccount(
+            @PathVariable Long userId,
+            @PathVariable Long adminId) {
+
+
+        String res = adminService.DisableUserAccount(userId,adminId);
+        return ResponseEntity.ok().body(res);
     }
 }

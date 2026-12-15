@@ -9,4 +9,5 @@ public interface AdminService {
     RequestResponseDto approveRequest(Long userId, Long adminId);
     RequestResponseDto rejectRequest(Long userId, Long adminId);
     RequestResponseDto createEntry(Long userId);
+    String DisableUserAccount(Long userId, Long adminId);
 }
