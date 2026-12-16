@@ -59,15 +59,23 @@ public class UserServiceImpl implements UserService {
     }
     public boolean updateByAdmin(long adminId, UserUpdateRequestDto updateRequestDto)
     {
+
         User user = userRepository.findById(updateRequestDto.getUserId()).orElseThrow(() -> new UserNotFoundException("User Not Found!"));
+
         int day = user.getDob().getDayOfMonth();
         String userName = user.getFirstName()+user.getId()+day;
+
         long employeeNo = 2000000+user.getId();
-        user.setStatus(AccountStatus.valueOf(updateRequestDto.getStatus()));
+
+        user.setStatus(
+                AccountStatus.valueOf(updateRequestDto.getStatus())
+        );
+
         user.setDepartment(updateRequestDto.getDepartment());
         user.setDesignation(updateRequestDto.getDesignation());
         user.setUsername(userName);
-        user.setEmployeeId(String.valueOf(employeeNo));
+        user.setEmployeeId("EMP" + employeeNo);
+
         User response = userRepository.save(user);
         if(response != null)
         {
@@ -103,5 +111,14 @@ public class UserServiceImpl implements UserService {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public void updateUserStatusByAuthService(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(()->new UserNotFoundException("User Not Found!"));
+
+        user.setStatus(AccountStatus.ACTIVE);
+
+        userRepository.save(user);
     }
 }

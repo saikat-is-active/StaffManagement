@@ -39,7 +39,7 @@ public class AdminServiceImpl implements AdminService {
             throw new RuntimeException("User is not permitted for this action");
         }
 
-        Status checkedStatus = Status.valueOf(status);
+        Status checkedStatus = Status.valueOf(status.toUpperCase());
         List<RequestEntries> list = requestEntryRepo.findAllByStatus(checkedStatus);
 
 
@@ -64,6 +64,8 @@ public class AdminServiceImpl implements AdminService {
 
         RequestEntries re = requestEntryRepo.findByUserId(dto.getUserId());
         re.setStatus(Status.APPROVED);
+        re.setUpdatedAt(LocalDateTime.now());
+
         requestEntryRepo.save(re);
 
         AuthResponseDto authResponseDto = authClient.createAuthAccount(dto.getUserId(),adminId);
@@ -78,7 +80,8 @@ public class AdminServiceImpl implements AdminService {
         updateRequestDto.setStatus("PASSWORD_SET_UP_PENDING");
 
 
-        UserResponseDto checkUser = userClient.updateUserByAdmin(adminId,dto);
+        userClient.updateUserByAdmin(adminId,updateRequestDto);
+        UserResponseDto checkUser = userClient.getUserById(dto.getUserId());
 
         return toRequestResponseDto(checkUser,re);
     }
@@ -103,7 +106,9 @@ public class AdminServiceImpl implements AdminService {
         UserUpdateRequestDto dto = new UserUpdateRequestDto();
         dto.setUserId(userId);
         dto.setStatus("REJECTED");
-        UserResponseDto checkUser = userClient.updateUserByAdmin(adminId,dto);
+        userClient.updateUserByAdmin(adminId,dto);
+
+        UserResponseDto checkUser = userClient.getUserById(re.getUserId());
 
         return toRequestResponseDto(checkUser,re);
     }
@@ -138,27 +143,47 @@ public class AdminServiceImpl implements AdminService {
         }
 
         UserUpdateRequestDto request = new UserUpdateRequestDto();
+        request.setUserId(user.getId());
         request.setDepartment(user.getDepartment());
         request.setDesignation(user.getDesignation());
         request.setStatus("INACTIVE");
 
-        UserResponseDto inactiveUser = userClient.updateUserByAdmin(adminId,request);
-        authClient.updateUserByAdmin(adminId,userId);
+        userClient.updateUserByAdmin(adminId,request);
+        authClient.updateUserByAdmin(userId,adminId);
 
-        if(inactiveUser == null) throw new RuntimeException("Error occur updating the user in user service");
+        RequestEntries entry = requestEntryRepo.findByUserId(userId);
+        entry.setStatus(Status.INACTIVE);
+        entry.setUpdatedAt(LocalDateTime.now());
+
+        requestEntryRepo.save(entry);
+
         return "User with email : "+user.getEmail()+" account inactivate successfully";
+    }
+
+    @Override
+    public void updateAccountStatus(Long userId) {
+        UserResponseDto user = userClient.getUserById(userId);
+        if (user.getRole() != null && !"USER".equals(user.getRole().name())) {
+            throw new RuntimeException("Id does not belong to a user");
+        }
+
+        RequestEntries re = requestEntryRepo.findByUserId(userId);
+        if(re == null) throw new RuntimeException("Id not belong in request entries");
+
+        re.setStatus(Status.ACTIVE);
+        requestEntryRepo.save(re);
     }
 
     private RequestResponseDto toRequestResponseDto(UserResponseDto user, RequestEntries newRe) {
         RequestResponseDto response = new RequestResponseDto();
 
-        response.setUserId(user.getUserId());
+        response.setUserId(user.getId());
         response.setDepartment(user.getDepartment());
         response.setDesignation(user.getDesignation());
         response.setAccountStatus(newRe.getStatus());
         response.setEmail(user.getEmail());
         response.setUpdatedAt(newRe.getUpdatedAt());
-        response.setUserName(user.getUserName());
+        response.setUserName(user.getUsername());
         return response;
     }
 
@@ -168,6 +193,7 @@ public class AdminServiceImpl implements AdminService {
         for(RequestEntries rq : list){
             if(rq.getUserId() != null){
                 UserResponseDto dto = userClient.getUserById(rq.getUserId());
+                System.out.println("Inside : "+dto);
                 if(dto != null){
                     RequestResponseDto response = toRequestResponseDto(dto, rq);
                     res.add(response);

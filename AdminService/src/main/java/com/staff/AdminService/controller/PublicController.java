@@ -4,10 +4,7 @@ import com.staff.AdminService.dto.RequestResponseDto;
 import com.staff.AdminService.service.AdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 @RestController
@@ -30,4 +27,10 @@ public class PublicController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    @PutMapping("/auth/active/user/{userId}")
+    public void updateAccountStatusToActive(@PathVariable Long userId){
+        adminService.updateAccountStatus(userId);
+    }
+
 }

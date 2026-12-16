@@ -1,5 +1,6 @@
 package com.staff.AuthService.serviceImpl;
 
+import com.staff.AuthService.client.AdminClient;
 import com.staff.AuthService.client.UserClient;
 import com.staff.AuthService.dto.AuthResponseDto;
 import com.staff.AuthService.dto.UserResponseDto;
@@ -15,9 +16,11 @@ import org.springframework.stereotype.Service;
 public class AuthServiceImpl implements AuthService {
     private final AuthRepo authRepo;
     private final UserClient userClient;
-    public AuthServiceImpl(AuthRepo authRepo, UserClient userClient) {
+    private final AdminClient adminClient;
+    public AuthServiceImpl(AuthRepo authRepo, UserClient userClient,AdminClient adminClient) {
         this.authRepo = authRepo;
         this.userClient = userClient;
+        this.adminClient = adminClient;
     }
 
     @Override
@@ -32,6 +35,10 @@ public class AuthServiceImpl implements AuthService {
         }
         auth.setPassword(password);
         auth.setAccountStatus(AccountStatus.ACTIVE);
+
+        adminClient.updateAccountOfUserInRequestEntry(auth.getUserId());
+        userClient.updateAccountStatusByAuth(auth.getUserId());
+
         return AuthMapper.toDto(authRepo.save(auth));
     }
 
@@ -65,6 +72,9 @@ public class AuthServiceImpl implements AuthService {
         }
 
         Auth auth = authRepo.findByUserId(userId);
+        System.out.println("Come to auth");
+        if(auth == null) return null;
+
         auth.setAccountStatus(AccountStatus.INACTIVE);
         return AuthMapper.toDto(authRepo.save(auth));
     }

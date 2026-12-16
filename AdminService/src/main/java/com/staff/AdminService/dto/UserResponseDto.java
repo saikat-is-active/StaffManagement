@@ -5,13 +5,15 @@ import com.staff.AdminService.enums.Designation;
 import com.staff.AdminService.enums.Role;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString
 public class UserResponseDto {
 
-    private Long userId;
-    private String userName;
+    private Long id;
+    private String username;
     private String email;
 
     private Department department;

@@ -13,4 +13,7 @@ public interface AdminService {
     RequestResponseDto rejectRequest(Long userId, Long adminId);
     RequestResponseDto createEntry(Long userId);
     String DisableUserAccount(Long userId, Long adminId);
+
+
+    void updateAccountStatus(Long userId);
 }

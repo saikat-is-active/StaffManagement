@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 @FeignClient(
         name = "AuthService",
-        url = "http://localhost:8083/api/v1"
+        url = "http://localhost:8083/api/v1/auth"
 )
 public interface AuthClient {
-    @PutMapping("/auth/disable/by/admin/{userId}/{adminId}")
-    void updateUserByAdmin(@PathVariable Long adminId,@PathVariable Long userId);
+    @PutMapping("/disable/by/admin/{userId}/{adminId}")
+    void updateUserByAdmin(@PathVariable Long userId,@PathVariable Long adminId);
 
     @PostMapping("/create/by/admin/{userId}/{adminId}")
     AuthResponseDto createAuthAccount(

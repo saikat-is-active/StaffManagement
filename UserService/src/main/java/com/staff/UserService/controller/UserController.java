@@ -54,4 +54,8 @@ public class UserController {
         }
         return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
+    @PutMapping("/update/status/by/auth/{userId}")
+    public void updateAccountStatusByAuth(@PathVariable Long userId){
+        userService.updateUserStatusByAuthService(userId);
+    }
 }

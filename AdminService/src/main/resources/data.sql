@@ -1,0 +1,13 @@
+
+INSERT INTO request_entries
+(user_id, status, created_at, updated_at)
+VALUES
+    (1, 'PENDING', CURRENT_TIMESTAMP, NULL),
+
+    (2, 'PENDING', CURRENT_TIMESTAMP, NULL),
+
+    (3, 'PENDING', CURRENT_TIMESTAMP, NULL),
+
+    (4, 'PENDING', CURRENT_TIMESTAMP, NULL),
+
+    (5, 'PENDING', CURRENT_TIMESTAMP, NULL);

@@ -2,6 +2,7 @@
 package com.staff.AuthService.controller;
 
 import com.staff.AuthService.dto.AuthResponseDto;
+import com.staff.AuthService.dto.LoginRequestDto;
 import com.staff.AuthService.service.AuthService;
 import jakarta.ws.rs.Path;
 import org.springframework.http.HttpStatus;
@@ -20,20 +21,18 @@ public class AuthController {
 
     @PostMapping("/setup-password")
     public ResponseEntity<AuthResponseDto> updatePassword(
-            @RequestParam String email,
-            @RequestParam String password) {
+            @RequestBody LoginRequestDto dto) {
 
-        AuthResponseDto response = authService.updatePassword(email, password);
+        AuthResponseDto response = authService.updatePassword(dto.getEmail(), dto.getPassword());
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDto> login(
-            @RequestParam String email,
-            @RequestParam String password) {
+            @RequestBody LoginRequestDto dto) {
 
-        AuthResponseDto response = authService.Login(email, password);
+        AuthResponseDto response = authService.Login(dto.getEmail(),dto.getPassword());
 
         return ResponseEntity.ok(response);
     }
