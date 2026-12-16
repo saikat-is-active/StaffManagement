@@ -34,6 +34,10 @@ public class PublicController {
     }
 
     @PutMapping("/auth/active/user/{userId}")
+    @PreAuthorize("""
+    hasAuthority('ROLE_status.active')
+    and authentication.token.claims['azp'] == 'auth-service-client'
+    """)
     public void updateAccountStatusToActive(@PathVariable Long userId){
         adminService.updateAccountStatus(userId);
     }

@@ -63,4 +63,14 @@ public class UserAuthorizationService {
 
         return "admin-service-client".equals(clientId);
     }
+
+    public boolean isAuthService(Authentication authentication)
+    {
+        if(!(authentication instanceof JwtAuthenticationToken jwtAuth))
+        {
+            return false;
+        }
+        String clientId = jwtAuth.getToken().getClaimAsString("azp");
+        return "auth-service-client".equals(clientId);
+    }
 }

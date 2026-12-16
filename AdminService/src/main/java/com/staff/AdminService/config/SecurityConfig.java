@@ -58,11 +58,12 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/internal/admin/registration/**"
+                                "/api/v1/public/**"
                         ).hasAuthority(
                                 "ROLE_registration.create"
                         )
-
+                        .requestMatchers(HttpMethod.PUT,"/api/v1/public/**")
+                        .hasAuthority("ROLE_status.active")
                         .requestMatchers(
                                 "/admin/**"
                         ).hasRole("ADMIN")
