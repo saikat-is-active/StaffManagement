@@ -8,6 +8,7 @@ import com.staff.UserService.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -29,6 +30,9 @@ public class UserController {
     }
 
     @GetMapping("/get/{id}")
+    @PreAuthorize(
+            "@userAuthorizationService.canAccessUser(#userId, authentication)"
+    )
     public ResponseEntity<User> getUSerByID(@PathVariable Long id)
     {
         User user = userService.getUserById(id);
@@ -36,6 +40,10 @@ public class UserController {
     }
 
     @PutMapping("/update/by/admin/{adminId}")
+    @PreAuthorize("""
+    hasAuthority('ROLE_user.approve')
+    and @userAuthorizationService.isAdminService(authentication)
+    """)
     public ResponseEntity<?> updateUserByAdmin(@PathVariable long adminId, @RequestBody UserUpdateRequestDto updateRequestDto)
     {
         if(userService.updateByAdmin(adminId, updateRequestDto))

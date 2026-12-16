@@ -13,6 +13,5 @@ public interface UserService {
     boolean createNewUser(NewUserDTO newUserDTO);
     boolean updateByAdmin(long adminId, UserUpdateRequestDto updateRequestDto);
     boolean updateByUser(long userId, UpdateUserDTO updateUserDTO);
-
     void updateUserStatusByAuthService(Long userId);
 }

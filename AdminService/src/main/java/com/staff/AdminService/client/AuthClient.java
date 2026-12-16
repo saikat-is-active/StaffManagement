@@ -1,6 +1,7 @@
 package com.staff.AdminService.client;
 
 
+import com.staff.AdminService.config.FeignConfig;
 import com.staff.AdminService.dto.AuthResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,7 +10,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 @FeignClient(
         name = "AuthService",
-        url = "http://localhost:8083/api/v1/auth"
+        url = "http://localhost:8083/api/v1/auth",
+        configuration = FeignConfig.class
 )
 public interface AuthClient {
     @PutMapping("/disable/by/admin/{userId}/{adminId}")

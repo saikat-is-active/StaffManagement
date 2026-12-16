@@ -4,6 +4,7 @@ import com.staff.AdminService.dto.RequestResponseDto;
 import com.staff.AdminService.service.AdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -18,6 +19,10 @@ public class PublicController {
 
 
     @PostMapping("/request/{userId}")
+    @PreAuthorize("""
+    hasAuthority('ROLE_registration.create')
+    and authentication.token.claims['azp'] == 'user-service-client'
+    """)
     public ResponseEntity<RequestResponseDto> createRequest(
             @PathVariable Long userId) {
 

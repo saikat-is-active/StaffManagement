@@ -26,5 +26,26 @@ spring:
     init:
       mode: always
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/staff-management
+
+      client:
+        registration:
+          admin-service:
+            provider: keycloak
+            client-id: admin-service-client
+            client-secret: x0ZdaFLMt7AOpruJjH0vhkcDVyr0Yh86H8A51tsXxFTQtPv2sWFqhmS4ICHBUYh2IhW57NNa0Y9OSfUJw4TqMY
+            authorization-grant-type: client_credentials
+
+        provider:
+          keycloak:
+            token-uri: http://localhost:8080/realms/staff-management/protocol/openid-connect/token
+app:
+  security:
+    audience: admin-service-client
+
 server:
   port: 8084
