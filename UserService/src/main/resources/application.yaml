@@ -44,6 +44,8 @@ spring:
         provider:
           keycloak:
             token-uri: http://localhost:8080/realms/staff-management/protocol/openid-connect/token
-
+app:
+  security:
+    audience: user-service-client
 server:
   port: 8082

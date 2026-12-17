@@ -30,9 +30,7 @@ public class UserController {
     }
 
     @GetMapping("/get/{id}")
-    @PreAuthorize(
-            "@userAuthorizationService.canAccessUser(#userId, authentication)"
-    )
+
     public ResponseEntity<User> getUSerByID(@PathVariable Long id)
     {
         User user = userService.getUserById(id);

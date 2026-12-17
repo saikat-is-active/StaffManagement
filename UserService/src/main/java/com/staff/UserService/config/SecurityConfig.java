@@ -54,15 +54,11 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/users/register"
+                                "/api/v1/user/registration"
                         ).permitAll()
 
                         .requestMatchers(
-                                "/internal/users/**"
-                        ).authenticated()
-
-                        .requestMatchers(
-                                "/users/**"
+                                "/api/v1/user/**"
                         ).authenticated()
 
                         .anyRequest().denyAll()
