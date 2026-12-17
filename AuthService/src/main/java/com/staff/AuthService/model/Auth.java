@@ -27,11 +27,14 @@ public class Auth {
     @Column(nullable = false, unique = true)
     private Long userId;
 
-    @Size(min = 8, max = 100, message = "Password must contain between 8 and 100 characters")
-    private String password;
+//    @Size(min = 8, max = 100, message = "Password must contain between 8 and 100 characters")
+//    private String password;
 
     @Email(message = "Enter a valid email address")
     private String email;
+
+    @Column
+    private String keycloakId;
 
     @NotNull(message = "Role is required")
     @Enumerated(EnumType.STRING)

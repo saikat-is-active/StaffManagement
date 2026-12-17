@@ -19,6 +19,32 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/staff-management
+
+      client:
+        registration:
+          auth-service:
+            provider: keycloak
+            client-id: auth-service-client
+            client-secret: xQqufjwgjuqz1votLdn0mC6JLRR41KphCNC7T4UnWkYNFrK2Gg4jJgHh0TuWBcb0AsNRpDL8iMKhmBJd8tFqeK
+            authorization-grant-type: client_credentials
+
+        provider:
+          keycloak:
+            token-uri: http://localhost:8080/realms/staff-management/protocol/openid-connect/token
+app:
+  security:
+    audience: auth-service-client
+
+keycloak:
+  server-url: http://localhost:8080
+  realm: staff-management
+  client-id: auth-service-client
+  client-secret: xQqufjwgjuqz1votLdn0mC6JLRR41KphCNC7T4UnWkYNFrK2Gg4jJgHh0TuWBcb0AsNRpDL8iMKhmBJd8tFqeK
 
 server:
   port: 8083

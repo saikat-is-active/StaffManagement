@@ -4,9 +4,11 @@ package com.staff.AuthService.controller;
 import com.staff.AuthService.dto.AuthResponseDto;
 import com.staff.AuthService.dto.LoginRequestDto;
 import com.staff.AuthService.service.AuthService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.Path;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -30,9 +32,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDto> login(
-            @RequestBody LoginRequestDto dto) {
+            @RequestBody LoginRequestDto dto, HttpServletResponse servletResponse) {
 
-        AuthResponseDto response = authService.Login(dto.getEmail(),dto.getPassword());
+        AuthResponseDto response = authService.Login(dto.getEmail(),dto.getPassword(), servletResponse);
 
         return ResponseEntity.ok(response);
     }
@@ -49,6 +51,10 @@ public class AuthController {
     }
 
     @PostMapping("/create/by/admin/{userId}/{adminId}")
+    @PreAuthorize("""
+        hasAuthority('ROLE_auth.provision')
+        and @serviceAuthorization.isAdminService(authentication)
+        """)
     public ResponseEntity<AuthResponseDto> createAuthAccount(
             @PathVariable Long userId,
             @PathVariable Long adminId
