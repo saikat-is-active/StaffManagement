@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT,"/api/v1/public/**")
                         .hasAuthority("ROLE_status.active")
                         .requestMatchers(
-                                "/admin/**"
+                                "/api/v1/admin/**"
                         ).hasRole("ADMIN")
 
                         .anyRequest().authenticated()

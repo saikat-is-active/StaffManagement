@@ -16,6 +16,7 @@ import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
+import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
 import org.keycloak.admin.client.resource.UserResource;
@@ -57,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponseDto updatePassword(String email, String password) {
+        System.out.println("Update Method Executed!");
         if(!checkAccountExists(email)){
             throw new RuntimeException("Account does not exist with this email : "+email);
         }
@@ -132,7 +134,23 @@ public class AuthServiceImpl implements AuthService {
         {
             throw new RuntimeException("User Already Exist With this Email!");
         }
+        try {
+            var tokenResponse =
+                    keycloak.tokenManager().getAccessToken();
+
+            System.out.println(
+                    "Keycloak Admin Client authenticated. Token type:"+
+                    tokenResponse.getTokenType()
+            );
+
+        } catch (Exception e) {
+            System.out.println("Keycloak Admin Client authentication failed"+ e);
+            throw e;
+        }
         String keycloakId = createUserInKeycloak(userDto);
+        if(keycloakId.equals("")) {
+            throw new RuntimeException("Something Error Occured!");
+        }
         Auth auth = new Auth();
         auth.setUserId(userId);
         auth.setEmail(userDto.getEmail());
@@ -146,68 +164,87 @@ public class AuthServiceImpl implements AuthService {
         return authRepo.existsByEmail(email);
     }
 
-    private String createUserInKeycloak(UserResponseDto userResponseDto)
-    {
-        RealmResource realm =
-                keycloak.realm(realmName);
+    private String createUserInKeycloak(UserResponseDto userResponseDto) {
+        UserRepresentation userRepresentation = new UserRepresentation();
+        userRepresentation.setEnabled(true);
+        userRepresentation.setEmail(userResponseDto.getEmail());
+        userRepresentation.setUsername(userResponseDto.getEmail());
+        userRepresentation.setEmailVerified(true);
+        Response response = keycloak
+                .realm(realmName)
+                .users()
+                .create(userRepresentation);
+        System.out.println("Status:"+response.getStatus());
+        if (response.getStatus() == 201) {
+            String userId = CreatedResponseUtil.getCreatedId(response);
+            RoleRepresentation roles = keycloak
+                    .realm(realmName)
+                    .roles()
+                    .get(Role.USER.toString())
+                    .toRepresentation();
+            keycloak
+                    .realm(realmName)
+                    .users()
+                    .get(userId)
+                    .roles()
+                    .realmLevel()
+                    .add(List.of(roles));
+            String location = response.getHeaderString("Location");
+            String keycloakUserId = location.substring(
+                    location.lastIndexOf("/") + 1);
+            return keycloakUserId;
 
-        UserRepresentation user =
-                new UserRepresentation();
-
-        user.setUsername(userResponseDto.getEmail());
-        user.setEmail(userResponseDto.getEmail());
-        user.setEnabled(true);
-
-        String keycloakUserId;
-
-        try (Response response = realm.users().create(user)) {
-
-            if (response.getStatus() != 201) {
-                throw new IllegalStateException(
-                        "Keycloak user creation failed: HTTP "
-                                + response.getStatus()
-                );
-            }
-
-            URI location = response.getLocation();
-
-            if (location == null) {
-                throw new IllegalStateException(
-                        "Keycloak did not return user location"
-                );
-            }
-
-            String path = location.getPath();
-
-            keycloakUserId =
-                    path.substring(path.lastIndexOf('/') + 1);
+//        RealmResource realm =
+//                keycloak.realm(realmName);
+//
+//        UserRepresentation user =
+//                new UserRepresentation();
+//
+//        user.setUsername(userResponseDto.getEmail());
+//        user.setEmail(userResponseDto.getEmail());
+//        user.setEnabled(true);
+//
+//        String keycloakUserId;
+//
+//        try (Response response = realm.users().create(user)) {
+//            System.out.println("Keycloak status:"+response.getStatus());
+//            if (response.getStatus() != 201) {
+//                throw new IllegalStateException(
+//                        "Keycloak user creation failed: HTTP "
+//                                + response.getStatus()
+//                );
+//            }
+//
+//            URI location = response.getLocation();
+//
+//            if (location == null) {
+//                throw new IllegalStateException(
+//                        "Keycloak did not return user location"
+//                );
+//            }
+//
+//            String path = location.getPath();
+//
+//            keycloakUserId =
+//                    path.substring(path.lastIndexOf('/') + 1);
+//        }
+//
+//        UserResource userResource =
+//                realm.users().get(keycloakUserId);
+//
+//
+//        RoleRepresentation roleRepresentation =
+//                realm.roles()
+//                        .get(String.valueOf(userResponseDto.getRole()))
+//                        .toRepresentation();
+//
+//        userResource.roles()
+//                .realmLevel()
+//                .add(List.of(roleRepresentation));
         }
-
-        UserResource userResource =
-                realm.users().get(keycloakUserId);
-
-        CredentialRepresentation credential =
-                new CredentialRepresentation();
-
-        credential.setType(
-                CredentialRepresentation.PASSWORD
+        throw new IllegalStateException(
+                "Failed to provision user in Keycloak"
         );
-
-        credential.setValue(userResponseDto.getEmail());
-        credential.setTemporary(false);
-
-        userResource.resetPassword(credential);
-
-        RoleRepresentation roleRepresentation =
-                realm.roles()
-                        .get(String.valueOf(userResponseDto.getRole()))
-                        .toRepresentation();
-
-        userResource.roles()
-                .realmLevel()
-                .add(List.of(roleRepresentation));
-
-        return keycloakUserId;
     }
 
     private void issueOrRemoveRefreshToken(HttpServletResponse response, String refreshToken, long maxAgeSeconds) {

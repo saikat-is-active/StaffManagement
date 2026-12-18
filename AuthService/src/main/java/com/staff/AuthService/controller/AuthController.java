@@ -52,7 +52,7 @@ public class AuthController {
 
     @PostMapping("/create/by/admin/{userId}/{adminId}")
     @PreAuthorize("""
-        hasAuthority('ROLE_auth.provision')
+        hasAuthority('ROLE_auth.provison')
         and @serviceAuthorization.isAdminService(authentication)
         """)
     public ResponseEntity<AuthResponseDto> createAuthAccount(

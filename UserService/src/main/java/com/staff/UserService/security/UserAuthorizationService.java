@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UserAuthorizationService {
 
-//    private final UserRepository userRepository;
-//
+    private final UserRepository userRepository;
+
 //    public boolean canAccessUser(
 //            Long userId,
 //            Authentication authentication
@@ -51,26 +51,26 @@ public class UserAuthorizationService {
 //                keycloakUserId
 //        );
 //    }
-//
-//    public boolean isAdminService(Authentication authentication) {
-//
-//        if (!(authentication instanceof JwtAuthenticationToken jwtAuth)) {
-//            return false;
-//        }
-//
-//        String clientId =
-//                jwtAuth.getToken().getClaimAsString("azp");
-//
-//        return "admin-service-client".equals(clientId);
-//    }
-//
-//    public boolean isAuthService(Authentication authentication)
-//    {
-//        if(!(authentication instanceof JwtAuthenticationToken jwtAuth))
-//        {
-//            return false;
-//        }
-//        String clientId = jwtAuth.getToken().getClaimAsString("azp");
-//        return "auth-service-client".equals(clientId);
-//    }
+
+    public boolean isAdminService(Authentication authentication) {
+
+        if (!(authentication instanceof JwtAuthenticationToken jwtAuth)) {
+            return false;
+        }
+
+        String clientId =
+                jwtAuth.getToken().getClaimAsString("azp");
+
+        return "admin-service-client".equals(clientId);
+    }
+
+    public boolean isAuthService(Authentication authentication)
+    {
+        if(!(authentication instanceof JwtAuthenticationToken jwtAuth))
+        {
+            return false;
+        }
+        String clientId = jwtAuth.getToken().getClaimAsString("azp");
+        return "auth-service-client".equals(clientId);
+    }
 }

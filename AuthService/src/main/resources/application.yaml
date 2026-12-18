@@ -1,16 +1,11 @@
 spring:
   application:
     name: AuthService
-
   datasource:
-    url: jdbc:h2:mem:authdb
-    username: auth
-    password: "auth"
-
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    url: jdbc:postgresql://localhost:5432/staff-management
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
@@ -19,6 +14,24 @@ spring:
     properties:
       hibernate:
         format_sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+#  datasource:
+#    url: jdbc:h2:mem:authdb
+#    username: auth
+#    password: "auth"
+#
+#  h2:
+#    console:
+#      enabled: true
+#      path: /h2-console
+#
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
+#    show-sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
   security:
     oauth2:
       resourceserver:
@@ -30,7 +43,7 @@ spring:
           auth-service:
             provider: keycloak
             client-id: auth-service-client
-            client-secret: xQqufjwgjuqz1votLdn0mC6JLRR41KphCNC7T4UnWkYNFrK2Gg4jJgHh0TuWBcb0AsNRpDL8iMKhmBJd8tFqeK
+            client-secret: lPCXCxv6ej5bBR4SCa9l4GA1D7LDZUcWooigdyCTBn1NY9o1baqdaRbNFe3xnNB2jRrXl4cg8JdoBEMi8V26M9
             authorization-grant-type: client_credentials
 
         provider:
@@ -44,7 +57,7 @@ keycloak:
   server-url: http://localhost:8080
   realm: staff-management
   client-id: auth-service-client
-  client-secret: xQqufjwgjuqz1votLdn0mC6JLRR41KphCNC7T4UnWkYNFrK2Gg4jJgHh0TuWBcb0AsNRpDL8iMKhmBJd8tFqeK
+  client-secret: lPCXCxv6ej5bBR4SCa9l4GA1D7LDZUcWooigdyCTBn1NY9o1baqdaRbNFe3xnNB2jRrXl4cg8JdoBEMi8V26M9
 
 server:
   port: 8083
