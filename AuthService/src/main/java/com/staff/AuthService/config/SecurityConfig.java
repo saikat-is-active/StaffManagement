@@ -57,13 +57,13 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/auth/login",
-                                "/auth/refresh",
-                                "/auth/setup-password"
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/setup-password"
                         ).permitAll()
 
                         .requestMatchers(
-                                "/internal/auth/**"
+                                "/api/v1/auth/**"
                         ).authenticated()
 
                         .anyRequest().denyAll()
@@ -76,7 +76,6 @@ public class SecurityConfig {
                                 )
                         )
                 )
-
                 .build();
     }
 

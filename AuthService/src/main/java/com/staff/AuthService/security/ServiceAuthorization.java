@@ -11,6 +11,12 @@ public class ServiceAuthorization {
 
     public boolean isAdminService(Authentication authentication) {
 
+        System.out.println("Authorities: "
+                + authentication.getAuthorities());
+
+        System.out.println("Authentication type: "
+                + authentication.getClass().getName());
+
         if (!(authentication instanceof JwtAuthenticationToken jwtAuth)) {
             return false;
         }

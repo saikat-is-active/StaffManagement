@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -39,9 +41,8 @@ public class UserController {
 
     @PutMapping("/update/by/admin/{adminId}")
     @PreAuthorize("""
-    hasAuthority('ROLE_user.approve')
-    and @userAuthorizationService.isAdminService(authentication)
-    """)
+    @userAuthorizationService.isAdminService(authentication)
+""")
     public ResponseEntity<?> updateUserByAdmin(@PathVariable long adminId, @RequestBody UserUpdateRequestDto updateRequestDto)
     {
         if(userService.updateByAdmin(adminId, updateRequestDto))
@@ -62,10 +63,23 @@ public class UserController {
     }
     @PutMapping("/update/status/by/auth/{userId}")
     @PreAuthorize("""
-    hasAuthority('ROLE_account-status-update')
-    and @userAuthorizationService.isAuthService(authentication)
+    @userAuthorizationService.isAuthService(authentication)
     """)
     public void updateAccountStatusByAuth(@PathVariable Long userId){
         userService.updateUserStatusByAuthService(userId);
+    }
+
+    @GetMapping("/debug/auth")
+    public ResponseEntity<?> debugAuth() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        System.out.println("Principal: " + authentication.getName());
+
+        System.out.println("Authorities: " +
+                authentication.getAuthorities());
+
+        return ResponseEntity.ok(authentication.getAuthorities());
     }
 }

@@ -20,8 +20,6 @@ public class AdminController {
         this.adminService = adminService;
     }
 
-
-
     @GetMapping("/requests/{status}/{adminId}")
     public ResponseEntity<List<RequestResponseDto>> getAllRequests(
             @PathVariable String status,
