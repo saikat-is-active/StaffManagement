@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: ApiGateway
+
+
+server:
+  port: 8000
+
+  cloud:
+    gateway:
+      routes:
+
+        # =========================
+        # AUTH SERVICE
+        # =========================
+        - id: AUTH-SERVICE
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/v1/auth/**
+
+        # =========================
+        # ADMIN SERVICE - PUBLIC
+        # =========================
+        - id: ADMIN-PUBLIC-SERVICE
+          uri: http://localhost:9090
+          predicates:
+            - Path=/api/v1/public/**
+
+        # =========================
+        # ADMIN SERVICE - ADMIN
+        # =========================
+        - id: ADMIN-SERVICE
+          uri: http://localhost:9090
+          predicates:
+            - Path=/api/v1/admin/**
+
+        # =========================
+        # USER SERVICE
+        # =========================
+        - id: USER-SERVICE
+          uri: http://localhost:8080
+          predicates:
+            - Path=/api/v1/user/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
